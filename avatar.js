@@ -1,7 +1,8 @@
 // mascot-avatars — procedural avatars following the "IP as Logo" rules:
-// one silhouette of 6–10 rounded shapes, max two colors + solid background,
-// features die-cut in the background color, subtle 8–12% internal shading,
-// character emerging from a lower corner filling 75–85% of the canvas.
+// one silhouette of 4–7 large rounded shapes, two IP colors + one solid,
+// gently muted background, features die-cut in the background color, a tiny
+// optional mouth, barely-there internal shading, and the character emerging
+// from the lower-left corner filling 85–95% of the canvas.
 // Works in Node (module.exports) and the browser (window.MascotAvatar).
 
 (function () {
@@ -32,18 +33,19 @@
     function pick(rng, arr) { return arr[Math.floor(rng() * arr.length)]; }
 
     // ---------- palettes: [background, primary, secondary] ----------
+    // Backgrounds are gently muted but clearly chromatic: never vivid, never gray.
 
     const PALETTES = [
         { name: "Navy Cream", bg: "#223154", p: "#f2e8d5", s: "#e2795b" },
-        { name: "Coral Pop", bg: "#e8564a", p: "#ffe8d1", s: "#37415e" },
+        { name: "Coral Pop", bg: "#da6458", p: "#ffe8d1", s: "#37415e" },
         { name: "Forest", bg: "#1f3a2d", p: "#b7dba8", s: "#f0c75e" },
         { name: "Grape", bg: "#3b2a56", p: "#cbb1f0", s: "#ffb45c" },
         { name: "Ocean", bg: "#14405c", p: "#7fd1e0", s: "#f2f7f5" },
-        { name: "Sunny", bg: "#f5c542", p: "#33302b", s: "#fdf3dd" },
+        { name: "Sunny", bg: "#eec765", p: "#33302b", s: "#fdf3dd" },
         { name: "Rose", bg: "#8c2f4f", p: "#ffd9e0", s: "#f7a072" },
-        { name: "Slate", bg: "#2b2e33", p: "#e6e8ea", s: "#9aa3ad" },
+        { name: "Slate", bg: "#232f3e", p: "#e6e8ea", s: "#9aa3ad" },
         { name: "Emerald", bg: "#0f7a5a", p: "#d8f3e6", s: "#ffd166" },
-        { name: "Tangerine", bg: "#f57b3d", p: "#3a2e39", s: "#ffedd8" },
+        { name: "Tangerine", bg: "#e88456", p: "#3a2e39", s: "#ffedd8" },
     ];
 
     // ---------- shape helpers ----------
@@ -77,9 +79,12 @@
         }
         return [ellipse(-dx, dy, 15 * s, 23 * s, C.bg), ellipse(dx, dy, 15 * s, 23 * s, C.bg)];
     }
+    // The mouth is tiny and optional: it appears only for some seeds.
     function mouthShape(V, C, y, w) {
+        if (V.mouth === "none") return "";
+        w *= 0.8;
         if (V.mouth === "smile") {
-            return `<path d="M ${F(-w)} ${F(y)} Q 0 ${F(y + w * 0.9)} ${F(w)} ${F(y)}" fill="none" stroke="${C.bg}" stroke-width="13" stroke-linecap="round"/>`;
+            return `<path d="M ${F(-w)} ${F(y)} Q 0 ${F(y + w * 0.9)} ${F(w)} ${F(y)}" fill="none" stroke="${C.bg}" stroke-width="11" stroke-linecap="round"/>`;
         }
         return ellipse(0, y + 8, w, w * 0.72, C.bg);
     }
@@ -89,13 +94,16 @@
     // extending down past y=400 (cropped by the canvas bottom). Returns:
     //   body: primary/secondary silhouette shapes (also used as the shading clip)
     //   face: eyes + mouth, die-cut in the background color
-    //   topY: highest local point, used to size the 75–85% fill
+    //   topY: highest local point, used to size the 85–95% fill
+    //   side: half-width that must stay on-canvas so paired identifying features
+    //         (ears, horns, antennae, wings) remain visible; the torso may crop
 
     const SPECIES = {
         ghost(rng, C, V) {
             const eyeY = -30 + rng() * 14;
             return {
                 topY: -150,
+                side: 185,
                 body: [
                     circle(0, 0, 150, C.p),
                     rrect(-150, 0, 300, 420, 0, C.p),
@@ -111,6 +119,7 @@
             const eyeY = -12 + rng() * 12;
             return {
                 topY: -218,
+                side: 150,
                 body: [
                     circle(0, 20, 150, C.p),
                     bluntTri(-138, -25, -35, -118, -142, -218, 32, C.p),
@@ -130,6 +139,7 @@
             const eyeY = -18 + rng() * 12;
             return {
                 topY: -163,
+                side: 158,
                 body: [
                     circle(-100, -105, 58, C.p),
                     circle(100, -105, 58, C.p),
@@ -147,6 +157,7 @@
             const tilt = 8 + rng() * 6;
             return {
                 topY: -268,
+                side: 142,
                 body: [
                     ellipse(-60, -145, 41, 125, C.p, -tilt),
                     ellipse(60, -145, 41, 125, C.p, tilt),
@@ -163,6 +174,7 @@
             const mouthW = 70 + rng() * 30;
             return {
                 topY: -222,
+                side: 178,
                 body: [
                     rrect(-9, -190, 18, 85, 9, C.p),
                     circle(0, -196, 26, C.p),
@@ -183,6 +195,7 @@
             const tuftTilt = 8 + rng() * 12;
             return {
                 topY: -200,
+                side: 166,
                 body: [
                     ellipse(0, -158, 25, 44, C.p, tuftTilt),
                     ellipse(0, 15, 166, 156, C.p),
@@ -198,6 +211,7 @@
             const eyeY = -35 + rng() * 12;
             return {
                 topY: -192,
+                side: 165,
                 body: [
                     ellipse(28, -152, 22, 40, C.p, 20),
                     circle(0, 0, 142, C.p),
@@ -214,6 +228,7 @@
             const earTilt = 10 + rng() * 8;
             return {
                 topY: -140,
+                side: 190,
                 body: [
                     ellipse(-152, 50, 50, 118, C.p, earTilt),
                     ellipse(152, 50, 50, 118, C.p, -earTilt),
@@ -229,6 +244,7 @@
             const eyeY = -112 + rng() * 8;
             return {
                 topY: -164,
+                side: 162,
                 body: [
                     circle(-78, -110, 50, C.p),
                     circle(78, -110, 50, C.p),
@@ -245,6 +261,7 @@
             const eyeY = -42 + rng() * 12;
             return {
                 topY: -140,
+                side: 185,
                 body: [
                     ellipse(-168, 150, 50, 100, C.p, 15),
                     ellipse(168, 150, 50, 100, C.p, -15),
@@ -261,6 +278,7 @@
             const eyeY = -22 + rng() * 10;
             return {
                 topY: -223,
+                side: 150,
                 body: [
                     rrect(-62, -195, 14, 80, 7, C.p),
                     rrect(48, -195, 14, 80, 7, C.p),
@@ -278,6 +296,7 @@
             const eyeY = 0 + rng() * 12;
             return {
                 topY: -182,
+                side: 190,
                 body: [
                     circle(-118, -110, 72, C.p),
                     circle(118, -110, 72, C.p),
@@ -303,7 +322,8 @@
      * @param {string} [opts.species="auto"]  one of SPECIES_NAMES or "auto"
      * @param {string} [opts.palette="auto"]  a PALETTES name or "auto"
      * @param {string} [opts.mode="two"]      "two" or "mono"
-     * @param {string} [opts.corner="auto"]   "left", "right", or "auto"
+     * @param {string} [opts.corner="left"]   "left" (default), "right" (explicit
+     *   opt-in), or "auto" (alias for "left", kept for compatibility)
      * @returns {string} SVG markup (512×512 viewBox)
      */
     function renderAvatar(opts) {
@@ -317,25 +337,37 @@
             : pick(rng, PALETTES);
         if (!SPECIES[speciesName]) throw new Error(`unknown species: ${speciesName}`);
         if (!palette) throw new Error(`unknown palette: ${opts.palette}`);
-        const corner = opts.corner && opts.corner !== "auto"
-            ? opts.corner : (rng() < 0.5 ? "left" : "right");
+        if (opts.corner && !["left", "right", "auto"].includes(opts.corner)) {
+            throw new Error(`unknown corner: ${opts.corner}`);
+        }
+        // Characters always emerge from the lower-left unless "right" is asked
+        // for explicitly. The roll that used to pick a side at random is still
+        // drawn, so each seed keeps its v0.2 species, palette and face traits,
+        // and the corner never changes anything but placement.
+        rng();
+        const corner = opts.corner === "right" ? "right" : "left";
 
         const C = { bg: palette.bg, p: palette.p, s: palette.s };
         if (opts.mode === "mono") C.s = C.p;
 
         // Seeded face-trait variants, shared across species.
+        const eyeRoll = rng(), mouthRoll = rng();
         const V = {
-            eyes: rng() < 0.5 ? "oval" : "round",
-            mouth: rng() < 0.5 ? "oval" : "smile",
+            eyes: eyeRoll < 0.5 ? "oval" : "round",
+            mouth: mouthRoll < 0.35 ? "oval" : mouthRoll < 0.65 ? "none" : "smile",
         };
 
         const m = SPECIES[speciesName](rng, C, V);
 
-        // Scale so the visible character (top of head to bottom crop) fills 75–85%
-        // of the canvas, anchored in a lower corner. Crop lands mid-torso (~y=330).
-        const fill = 0.75 + rng() * 0.10;
+        // Scale so the visible character (top of head to bottom crop) fills 85–95%
+        // of the canvas. Crop lands mid-torso (~y=330).
+        const fill = 0.85 + rng() * 0.10;
         const s = (fill * SIZE) / (330 - m.topY);
-        const tx = SIZE * (corner === "left" ? 0.37 : 0.63) + (rng() - 0.5) * 16;
+        // Push the character as far into its corner as it can go while keeping
+        // paired identifying features on-canvas; the torso is free to crop at
+        // the side edge, which is what makes it read as emerging from the corner.
+        const inset = s * m.side + 6 + rng() * 20;
+        const tx = corner === "left" ? inset : SIZE - inset;
         const ty = SIZE * (1 - fill) - s * m.topY;
 
         const body = m.body.join("");
@@ -351,8 +383,8 @@
 <g transform="translate(${F(tx)} ${F(ty)}) scale(${F(s * 1000) / 1000})">
   ${body}
   <g clip-path="url(#sil-${uid})">
-    <ellipse cx="-65" cy="-75" rx="150" ry="120" fill="#ffffff" opacity="0.11" filter="url(#soft-${uid})"/>
-    <ellipse cx="90" cy="240" rx="200" ry="185" fill="#000000" opacity="0.10" filter="url(#soft-${uid})"/>
+    <ellipse cx="-65" cy="-75" rx="150" ry="120" fill="#ffffff" opacity="0.06" filter="url(#soft-${uid})"/>
+    <ellipse cx="90" cy="240" rx="200" ry="185" fill="#000000" opacity="0.05" filter="url(#soft-${uid})"/>
   </g>
   ${m.face.join("")}
 </g>

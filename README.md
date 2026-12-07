@@ -2,9 +2,9 @@
 
 ![40 generated avatars](assets/wall.svg)
 
-Procedural SVG mascot avatars following the design rules of [ip-as-logo-skill](https://github.com/s1dashu/ip-as-logo-skill): one bold silhouette built from 6–10 rounded shapes, at most two colors on a solid background, subtle 8–12% internal shading, and the character emerging from a lower corner filling 75–85% of the canvas. Deterministic — the same seed always produces the same avatar. Zero dependencies, no AI, works in Node and the browser.
+Procedural SVG mascot avatars following the design rules of [ip-as-logo-skill](https://github.com/s1dashu/ip-as-logo-skill): one cute, bold silhouette built from 4–7 large rounded shapes, two character colors on one solid, gently muted background, a tiny optional mouth, barely-there internal shading, and the character emerging from the lower-left corner filling 85–95% of the canvas. Deterministic: the same seed always produces the same avatar. Zero dependencies, no AI, works in Node and the browser.
 
-This repository is a fork of the original skill: the AI-agent instruction document lives in [SKILL.md](SKILL.md), and this package is a hand-coded implementation of the same design system.
+This repository is a fork of the original skill, and [SKILL.md](SKILL.md) is kept in sync with upstream. The upstream skill is an instruction document for AI agents with top-tier image models, and it deliberately never falls back to SVG. This package is an independent, hand-coded take on the same visual rules for cases where you want instant, deterministic, dependency-free avatars instead. To install the AI skill itself, run `npx skills@latest add s1dashu/ip-as-logo-skill`.
 
 ## Usage
 
@@ -37,11 +37,21 @@ require("fs").writeFileSync("avatar.svg", svg);
 | `species` | `"auto"`   | `ghost`, `cat`, `bear`, `bunny`, `robot`, `blob`, `bird`, `dog`, `frog`, `penguin`, `alien`, `mouse`, or `"auto"` (picked from seed) |
 | `palette` | `"auto"`   | a palette name from `PALETTES`, or `"auto"` |
 | `mode`    | `"two"`    | `"two"` (two-color) or `"mono"` (monochrome) |
-| `corner`  | `"auto"`   | `"left"`, `"right"`, or `"auto"` |
+| `corner`  | `"left"`   | `"left"` (lower-left, per the rules), `"right"` (explicit opt-in), or `"auto"` (alias for `"left"`) |
 
 Also exported: `PALETTES` (array of `{ name, bg, p, s }`), `SPECIES_NAMES`, `SIZE`.
 
-Each seed also picks face-trait variants (oval vs. round eyes, oval vs. smile mouth) and small per-species jitters, so avatars vary beyond the species × palette grid — about 960 clearly distinct looks.
+Each seed also picks face-trait variants (oval vs. round eyes; a tiny oval mouth, a tiny smile, or no mouth at all) and small per-species jitters, so avatars vary beyond the species × palette grid: about 480 distinct trait combinations before jitter.
+
+### Upgrading from 0.2
+
+0.3.0 follows the updated upstream rules, so every avatar re-renders. Each seed keeps its species, palette and eye style, but:
+
+- **Corner:** characters now always emerge from the lower-left. `"auto"` no longer picks a side at random. Pass `corner: "right"` if you want the old right-side placement.
+- **Size:** characters are larger (85–95% fill instead of 75–85%) and pushed into the corner, so the torso crops at the left edge.
+- **Mouth:** about 30% of seeds now have no mouth, and the remaining mouths are smaller.
+- **Colors:** the Coral Pop, Sunny and Tangerine backgrounds are slightly muted. Slate is now a slate blue instead of near-gray.
+- **Corner errors:** an unknown `corner` value now throws, like unknown `species` and `palette` values already did.
 
 ## Species
 
@@ -61,7 +71,7 @@ The design rules exist so avatars survive icon sizes — these are rendered at a
 
 ## Monochrome mode
 
-`mode: "mono"` collapses the accent color into the body for a stricter one-color mark:
+Two character colors are the default. `mode: "mono"` is an explicit opt-in that collapses the accent color into the body, with facial features cut out in the background color:
 
 ![Monochrome examples](assets/mono.svg)
 

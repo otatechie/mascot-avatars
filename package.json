@@ -1,7 +1,7 @@
 {
   "name": "mascot-avatars",
-  "version": "0.2.0",
-  "description": "Procedural SVG mascot avatars in the 'IP as Logo' style: 6-10 rounded shapes, two colors, solid background, deterministic from a seed string.",
+  "version": "0.3.0",
+  "description": "Procedural SVG mascot avatars in the 'IP as Logo' style: 4-7 rounded shapes, two colors, solid muted background, emerging from the lower-left, deterministic from a seed string.",
   "main": "avatar.js",
   "module": "avatar.mjs",
   "types": "avatar.d.ts",

@@ -31,7 +31,11 @@ export interface RenderOptions {
   palette?: string;
   /** "two" (two-color) or "mono" (monochrome). Default "two". */
   mode?: "two" | "mono";
-  /** Corner the character emerges from, or "auto". Default "auto". */
+  /**
+   * Corner the character emerges from. Default "left" (lower-left, per the
+   * IP-as-Logo rules). "right" is an explicit opt-in; "auto" is an alias for
+   * "left", kept for compatibility.
+   */
   corner?: "left" | "right" | "auto";
 }
 
